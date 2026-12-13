@@ -3,5 +3,6 @@
 * text=auto
 
 # don't diff machine generated files
+actions.lock -diff
 deno.lock -diff
 package-lock.json -diff
