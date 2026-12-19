@@ -37,31 +37,31 @@ test-bun-normal:
 	{{bun}} test bun_test.ts
 
 test-compatibility-bun:
-	{{bun_docker}}:1.0.0 test bun_test.ts
-	{{bun_docker}}:1.1.0 test bun_test.ts
-	{{bun_docker}}:1.2.0 test bun_test.ts
-	{{bun_docker}}:1.3.0 test bun_test.ts
-	{{bun_docker}}:1.4.0 test bun_test.ts
-	{{bun_docker}}:1.5.0 test bun_test.ts
+	{{bun_oci}}:1.0.0 test bun_test.ts
+	{{bun_oci}}:1.1.0 test bun_test.ts
+	{{bun_oci}}:1.2.0 test bun_test.ts
+	{{bun_oci}}:1.3.0 test bun_test.ts
+	{{bun_oci}}:1.4.0 test bun_test.ts
+	{{bun_oci}}:1.5.0 test bun_test.ts
 
 test-compatibility-deno:
-	{{deno_docker}}:1.40.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:1.41.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:1.42.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:1.43.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:1.44.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:1.45.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:1.46.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.0.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.1.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.2.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.3.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.4.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.5.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.6.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.7.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.8.0 test deno_test.ts  --no-check --allow-read
-	{{deno_docker}}:2.9.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:1.40.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:1.41.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:1.42.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:1.43.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:1.44.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:1.45.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:1.46.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.0.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.1.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.2.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.3.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.4.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.5.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.6.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.7.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.8.0 test deno_test.ts  --no-check --allow-read
+	{{deno_oci}}:2.9.0 test deno_test.ts  --no-check --allow-read
 
 test-compatibility-node: test-compatibility-node-cjs test-compatibility-node-esm
 
@@ -124,11 +124,13 @@ experiment_engine_flag := if node_has_linear_regexp_engine_support == true {
 	""
 }
 
-node_docker := "docker run --rm --entrypoint 'node' --workdir '/lregexp' --mount 'type=bind,source=.,target=/lregexp' docker.io/node"
-node := if `command -v node || true` =~ ".+" { "node" } else { node_docker + ":latest" }
+oci := if `command -v docker || true` =~ ".+" { "docker " } else { "podman " }
 
-deno_docker := "docker run --rm --entrypoint 'deno' --workdir '/lregexp' --mount 'type=bind,source=.,target=/lregexp' --env DENO_V8_FLAGS docker.io/denoland/deno"
-deno := if `command -v deno || true` =~ ".+" { "deno" } else { deno_docker + ":latest" }
+node_oci := oci + "run --rm --entrypoint 'node' --workdir '/lregexp' --mount 'type=bind,source=.,target=/lregexp' docker.io/node"
+node := if `command -v node || true` =~ ".+" { "node" } else { node_oci + ":latest" }
 
-bun_docker := "docker run --rm --entrypoint 'bun' --workdir '/lregexp' --mount 'type=bind,source=.,target=/lregexp' docker.io/oven/bun"
-bun := if `command -v bun || true` =~ ".+" { "bun" } else { bun_docker + ":latest" }
+deno_oci := oci + "run --rm --entrypoint 'deno' --workdir '/lregexp' --mount 'type=bind,source=.,target=/lregexp' --env DENO_V8_FLAGS docker.io/denoland/deno"
+deno := if `command -v deno || true` =~ ".+" { "deno" } else { deno_oci + ":latest" }
+
+bun_oci := oci + "run --rm --entrypoint 'bun' --workdir '/lregexp' --mount 'type=bind,source=.,target=/lregexp' docker.io/oven/bun"
+bun := if `command -v bun || true` =~ ".+" { "bun" } else { bun_oci + ":latest" }
