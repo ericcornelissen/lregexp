@@ -10,12 +10,12 @@ test("--enable-experimental-regexp-engine", () => {
 	/ensures that the linear engine is enabled/l;
 });
 
-test("case-insensitive", () => {
+test("case-insensitive", async () => {
 	const regexp = /ab[c-z]/;
 	const regexpi = new RegExp(regexp, "i");
 	const regexpl = new lRegExp(regexp);
 
-	fc.assert(
+	await fc.assert(
 		fc.property(
 			fc.oneof(
 				fc.string(),
@@ -27,11 +27,11 @@ test("case-insensitive", () => {
 	);
 });
 
-test("positive lookahead", () => {
+test("positive lookahead", async () => {
 	const regexp = /a(?=b)/;
 	const regexpl = new lRegExp(/a(b)/);
 
-	fc.assert(
+	await fc.assert(
 		fc.property(
 			fc.oneof(
 				fc.string(),
@@ -43,11 +43,11 @@ test("positive lookahead", () => {
 	);
 });
 
-test("negative lookahead", () => {
+test("negative lookahead", async () => {
 	const regexp = /a(?!b)/;
 	const regexpl = new lRegExp(/a([^b]|$)/);
 
-	fc.assert(
+	await fc.assert(
 		fc.property(
 			fc.oneof(
 				fc.string(),
