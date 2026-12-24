@@ -130,11 +130,11 @@ import { test } from "node:test";
 import lRegExp from "@ericcornelissen/lregexp";
 import * as fc from "fast-check";
 
-test("rewritten regular expression", () => {
+test("rewritten regular expression", async () => {
   const original = /old regular expression/;
   const rewritten = new lRegExp(/new regular expression/);
 
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.oneof(
         // any old string, unlikely to match
