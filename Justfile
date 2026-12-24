@@ -10,6 +10,9 @@
 	echo 'Experimental regular expression engine'
 	node --enable-experimental-regexp-engine bench.js
 
+@clean:
+	git clean --force -X mutants/ node_modules/ *.txt
+
 mutation: mutation-cjs mutation-esm
 
 [private]
