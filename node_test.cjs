@@ -1,209 +1,329 @@
 // SPDX-License-Identifier: MIT
 
 {
-	const mockProperty = require("mock-property");
+	var mockProperty = require("mock-property");
 
-	const lRegExp = require("./index.cjs");
+	var lRegExp = require("./index.cjs");
+
+	/* --- Conditions --------------------------------------------------------- */
+
+	var canSupplyFlagsWhenConstructingRegExpFromAnother = true;
+	try {
+		new RegExp(/the flag is what matters/g, "m");
+	} catch (_) {
+		canSupplyFlagsWhenConstructingRegExpFromAnother = false;
+	}
 
 	/* --- Duration ----------------------------------------------------------- */
 
 	{
-		const duration = time(() => {
-			const regexp = new lRegExp("(a*)*$");
-			regexp.test("a".repeat(20) + "b");
+		var duration = time(function () {
+			var regexp = new lRegExp("(a*)*$");
+			regexp.test("aaaaaaaaaaaaaaaaaaaab");
 		});
 
 		if (linearTimeEngine() && duration > 1) {
-			throw new Error(`matched unexpectedly slow (${duration}ms) with experimental regexp engine`);
+			throw new Error("matched unexpectedly slow (" + duration + "ms) with experimental regexp engine");
 		} else if (!linearTimeEngine() && duration < 1) {
-			throw new Error(`matched unexpectedly fast (${duration}ms) with default regexp engine`);
+			throw new Error("matched unexpectedly fast (" + duration + "ms) with default regexp engine");
 		}
 	}
 
 	/* --- Type ----------------------------------------------------------------- */
 
 	{ // With new
-		const regexp = new lRegExp("m0NESY");
+		var regexp;
+
+		regexp = new lRegExp("m0NESY");
 		if (!(regexp instanceof RegExp)) {
 			throw new Error("an lRegExp is not an instance of RegExp");
+		}
+
+		regexp = new lRegExp("s1mple");
+		if (!(regexp instanceof lRegExp)) {
+			throw new Error("an lRegExp is not an instance of lRegExp");
+		}
+
+		regexp = new RegExp("b1t");
+		if (!(regexp instanceof lRegExp)) {
+			throw new Error("a RegExp is not an instance of lRegExp");
 		}
 	}
 
 	{ // Without new
-		const regexp = lRegExp("NiKo");
+		var regexp;
+
+		regexp = lRegExp("NiKo");
 		if (!(regexp instanceof RegExp)) {
 			throw new Error("an lRegExp is not an instance of RegExp");
+		}
+
+		regexp = lRegExp("dev1ce");
+		if (!(regexp instanceof lRegExp)) {
+			throw new Error("an lRegExp is not an instance of lRegExp");
+		}
+
+		regexp = RegExp("ScreaM");
+		if (!(regexp instanceof lRegExp)) {
+			throw new Error("a RegExp is not an instance of lRegExp");
+		}
+
+		regexp = /GuardiaN/;
+		if (!(regexp instanceof lRegExp)) {
+			throw new Error("a RegExp literal is not an instance of lRegExp");
 		}
 	}
 
 	/* --- Pattern ------------------------------------------------------------ */
 
 	{ // With new
-		let got, want;
+		var got, want;
 
 		got = new lRegExp("from string pattern").source;
 		want = new RegExp("from string pattern").source;
 		if (got !== want) {
-			throw new Error(`unexpected pattern (got "${got}", want "${want}")`);
+			throw new Error("unexpected pattern (got '" + got + "', want '" + want + "')");
 		}
 
 		got = new lRegExp(/from literal pattern/).source;
 		want = new RegExp(/from literal pattern/).source;
 		if (got !== want) {
-			throw new Error(`unexpected pattern (got "${got}", want "${want}")`);
+			throw new Error("unexpected pattern (got '" + got + "', want '" + want + "')");
 		}
 
 		got = new lRegExp(new RegExp("from RegExp pattern")).source;
 		want = new RegExp(new RegExp("from RegExp pattern")).source;
 		if (got !== want) {
-			throw new Error(`unexpected pattern (got "${got}", want "${want}")`);
+			throw new Error("unexpected pattern (got '" + got + "', want '" + want + "')");
 		}
 
 		got = new lRegExp(new lRegExp("from lRegExp pattern")).source;
 		want = new RegExp(new lRegExp("from lRegExp pattern")).source;
 		if (got !== want) {
-			throw new Error(`unexpected pattern (got "${got}", want "${want}")`);
+			throw new Error("unexpected pattern (got '" + got + "', want '" + want + "')");
 		}
 	}
 
 	{ // Without new
-		let got, want;
+		var got, want;
 
 		got = lRegExp("from string pattern").source;
 		want = RegExp("from string pattern").source;
 		if (got !== want) {
-			throw new Error(`unexpected pattern (got "${got}", want "${want}")`);
+			throw new Error("unexpected pattern (got '" + got + "', want '" + want + "')");
 		}
 
 		got = lRegExp(/from literal pattern/).source;
 		want = RegExp(/from literal pattern/).source;
 		if (got !== want) {
-			throw new Error(`unexpected pattern (got "${got}", want "${want}")`);
+			throw new Error("unexpected pattern (got '" + got + "', want '" + want + "')");
 		}
 
 		got = lRegExp(new RegExp("from RegExp pattern")).source;
 		want = RegExp(new RegExp("from RegExp pattern")).source;
 		if (got !== want) {
-			throw new Error(`unexpected pattern (got "${got}", want "${want}")`);
+			throw new Error("unexpected pattern (got '" + got + "', want '" + want + "')");
 		}
 
 		got = lRegExp(new lRegExp("from lRegExp pattern")).source;
 		want = RegExp(new lRegExp("from lRegExp pattern")).source;
 		if (got !== want) {
-			throw new Error(`unexpected pattern (got "${got}", want "${want}")`);
+			throw new Error("unexpected pattern (got '" + got + "', want '" + want + "')");
 		}
 	}
 
 	/* --- Flags -------------------------------------------------------------- */
 
+	{ // 'l' flag
+		var regexp = new lRegExp("might or might not have the 'l' flag and linear property");
+
+		if (linearTimeEngine()) {
+			if (flags(regexp).indexOf("l") === -1) {
+				throw new Error("Instance of lRegExp is missing the 'l' flag");
+			}
+
+			if (!regexp.linear) {
+				throw new Error("Instance of lRegExp is missing the 'linear' property");
+			}
+		} else {
+			if (flags(regexp).indexOf("l") !== -1) {
+				throw new Error("Instance of lRegExp unexpectedly has the 'l' flag");
+			}
+
+			if (regexp.linear) {
+				throw new Error("Instance of lRegExp unexpectedly has the 'linear' property");
+			}
+		}
+	}
+
 	{ // Without flags
-		let got, want;
+		var got, want;
 
-		got = new lRegExp("no flags").flags;
-		want = new RegExp("no flags").flags;
+		got = flags(new lRegExp("no flags"));
+		want = flags(new RegExp("no flags"));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp("explicit undefined flags", undefined).flags;
-		want = new RegExp("explicit undefined flags", undefined).flags;
+		got = flags(new lRegExp("explicit undefined flags", undefined));
+		want = flags(new RegExp("explicit undefined flags", undefined));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp(/from literal without flags/).flags;
-		want = new RegExp(/from literal without flags/).flags;
+		got = flags(new lRegExp(/from literal without flags/));
+		want = flags(new RegExp(/from literal without flags/));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp(/from literal with flags/g).flags;
-		want = new RegExp(/from literal with flags/g).flags;
+		got = flags(new lRegExp(/from literal with flags/g));
+		want = flags(new RegExp(/from literal with flags/g));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp(new RegExp("from RegExp without flags")).flags;
-		want = new RegExp(new RegExp("from RegExp without flags")).flags;
+		got = flags(new lRegExp(new RegExp("from RegExp without flags")));
+		want = flags(new RegExp(new RegExp("from RegExp without flags")));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp(new RegExp("from RegExp with flags", "g")).flags;
-		want = new RegExp(new RegExp("from RegExp with flags", "g")).flags;
+		got = flags(new lRegExp(new RegExp("from RegExp with flags", "g")));
+		want = flags(new RegExp(new RegExp("from RegExp with flags", "g")));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp(new lRegExp("from lRegExp without flags")).flags;
-		want = new RegExp(new lRegExp("from lRegExp without flags")).flags;
+		got = flags(new lRegExp(new lRegExp("from lRegExp with flags", "g")));
+		want = flags(new RegExp(new lRegExp("from lRegExp with flags", "g")));
 		if (got !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp(new lRegExp("from lRegExp with flags", "g")).flags;
-		want = new RegExp(new lRegExp("from lRegExp with flags", "g")).flags;
+		got = flags(new lRegExp(new lRegExp("from lRegExp without flags")));
+		want = flags(new RegExp(new lRegExp("from lRegExp without flags")));
 		if (got !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp({ flags: "g" }).flags;
-		want = new RegExp({ flags: "g" }).flags;
+		got = flags(new lRegExp({ flags: "g" }));
+		want = flags(new RegExp({ flags: "g" }));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 	}
 
 	{ // With flags
-		let got, want;
+		var got, want;
 
-		got = new lRegExp("no flags", "m").flags;
-		want = new RegExp("no flags", "m").flags;
+		got = flags(new lRegExp("no flags", "m"));
+		want = flags(new RegExp("no flags", "m"));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp(/from literal without flags/, "m").flags;
-		want = new RegExp(/from literal without flags/, "m").flags;
-		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+		if (canSupplyFlagsWhenConstructingRegExpFromAnother) {
+			got = flags(new lRegExp(/from literal without flags/, "m"));
+			want = flags(new RegExp(/from literal without flags/, "m"));
+			if (got.replace(/l/g, "") !== want) {
+				throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
+			}
 		}
 
-		got = new lRegExp(/from literal with flags/g, "m").flags;
-		want = new RegExp(/from literal with flags/g, "m").flags;
-		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+		if (canSupplyFlagsWhenConstructingRegExpFromAnother) {
+			got = flags(new lRegExp(/from literal with flags/g, "m"));
+			want = flags(new RegExp(/from literal with flags/g, "m"));
+			if (got.replace(/l/g, "") !== want) {
+				throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
+			}
 		}
 
-		got = new lRegExp(new RegExp("from RegExp without flags", "m")).flags;
-		want = new RegExp(new RegExp("from RegExp without flags", "m")).flags;
+		got = flags(new lRegExp(new RegExp("from RegExp without flags", "m")));
+		want = flags(new RegExp(new RegExp("from RegExp without flags", "m")));
 		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+			throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
 		}
 
-		got = new lRegExp(new RegExp("from RegExp with flags", "g"), "m").flags;
-		want = new RegExp(new RegExp("from RegExp with flags", "g"), "m").flags;
-		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+		if (canSupplyFlagsWhenConstructingRegExpFromAnother) {
+			got = flags(new lRegExp(new RegExp("from RegExp with flags", "g"), "m"));
+			want = flags(new RegExp(new RegExp("from RegExp with flags", "g"), "m"));
+			if (got.replace(/l/g, "") !== want) {
+				throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
+			}
 		}
 
-		got = new lRegExp(new lRegExp("from lRegExp without flags"), "m").flags;
-		want = new RegExp(new lRegExp("from lRegExp without flags"), "m").flags;
-		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+		if (canSupplyFlagsWhenConstructingRegExpFromAnother) {
+			got = flags(new lRegExp(new lRegExp("from lRegExp without flags"), "m"));
+			want = flags(new RegExp(new lRegExp("from lRegExp without flags"), "m"));
+			if (got.replace(/l/g, "") !== want) {
+				throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
+			}
 		}
 
-		got = new lRegExp(new lRegExp("from lRegExp with flags", "g"), "m").flags;
-		want = new RegExp(new lRegExp("from lRegExp with flags", "g"), "m").flags;
-		if (got.replace(/l/g, "") !== want) {
-			throw new Error(`unexpected flags (got "${got}", want "${want}")`);
+		if (canSupplyFlagsWhenConstructingRegExpFromAnother) {
+			got = flags(new lRegExp(new lRegExp("from lRegExp with flags", "g"), "m"));
+			want = flags(new RegExp(new lRegExp("from lRegExp with flags", "g"), "m"));
+			if (got.replace(/l/g, "") !== want) {
+				throw new Error("unexpected flags (got '" + got + "', want '" + want + "')");
+			}
 		}
 	}
 
-	/* --- RegExp.prototype --------------------------------------------------- */
+	/* --- Class properties -------------------------------------------------- */
 
-	{ // RegExp.prototype.flags
-		const restore = mockProperty(RegExp.prototype, "flags", { "delete": true });
+	{
+		var model = RegExp;
+		var real = lRegExp;
+
+		var properties = Object.getOwnPropertyNames(model);
+		for (var i = 0; i < properties.length; i++) {
+			var prop = properties[i];
+			var got = real[prop];
+			var want = model[prop];
+			if (got !== want) {
+				throw new Error("value mismatch for property '" + prop + "' (got '" + got + "', want '" + want + "')");
+			}
+		}
+	}
+
+	/* --- Instance properties ------------------------------------------------ */
+
+	{
+		var properties;
+
+		var model = /foobar/g;
+		var real = new lRegExp("foobar", "g");
+
+		properties = Object.getOwnPropertyNames(model);
+		for (var i = 0; i < properties.length; i++) {
+			var prop = properties[i];
+			var got = real[prop];
+			var want = model[prop];
+			if (got !== want) {
+				throw new Error("value mismatch for property '" + prop + "' (got '" + got + "', want '" + want + "')");
+			}
+		}
+
+		properties = Object.getOwnPropertyNames(RegExp.prototype);
+		for (var i = 0; i < properties.length; i++) {
+			var prop = properties[i];
+			if (prop === "flags" || prop === "linear") {
+				continue; // Tested separately
+			}
+
+			var got = real[prop];
+			var want = model[prop];
+			if (got !== want) {
+				throw new Error("value mismatch for property '" + prop + "' (got '" + got + "', want '" + want + "')");
+			}
+		}
+	}
+
+	/* --- Edge cases --------------------------------------------------------- */
+
+	{ // no RegExp.prototype.flags
+		var restore = mockProperty(RegExp.prototype, "flags", { "delete": true });
 
 		try {
 			new lRegExp(/irrelevant/);
@@ -211,6 +331,76 @@
 			throw new Error("unexpected error without RegExp.prototype.flags");
 		} finally {
 			restore();
+		}
+	}
+
+	{ // Unconventional pattern values
+		var values = [
+			null,
+			undefined,
+			42,
+			3.14,
+			[],
+			{},
+		];
+
+		for (var i = 0; i < values.length; i++) {
+			var value = values[i];
+			var got, want;
+
+			try {
+				new lRegExp(value);
+				got = false;
+			} catch (_) {
+				got = true;
+			}
+
+			try {
+				new RegExp(value);
+				want = false;
+			} catch (_) {
+				want = true;
+			}
+
+			if (got != want) {
+				var result = got ? "failed" : "succeeded";
+				throw new Error("Unexpectedly " + result + " with " + value + " as pattern");
+			}
+		}
+	}
+
+	{ // Unconventional flag values
+		var values = [
+			null,
+			undefined,
+			42,
+			3.14,
+			[],
+			{},
+		];
+
+		for (var i = 0; i < values.length; i++) {
+			var value = values[i];
+			var got, want;
+
+			try {
+				new lRegExp("irrelevant", value);
+				got = false;
+			} catch (_) {
+				got = true;
+			}
+
+			try {
+				new RegExp("irrelevant", value);
+				want = false;
+			} catch (_) {
+				want = true;
+			}
+
+			if (got != want) {
+				var result = got ? "failed" : "succeeded";
+				throw new Error("Unexpectedly " + result + " with " + value + " as pattern");
+			}
 		}
 	}
 }
@@ -232,16 +422,17 @@
 
 	// The above copyright notice is from npm:is-supported-regexp-flag@2.0.0 (see
 	// <https://www.npmjs.com/package/is-supported-regexp-flag>), which only has
-	// an ESM version of the tests. Below is a CommonJS version of that.
+	// an ESM version of these tests. Below is a CommonJS version, modified to be
+	// able to pass on Node.js v5 and earlier.
 
-	const isSupportedRegexpFlag = require("./is-supported-regexp-flag.cjs");
+	var isSupportedRegexpFlag = require("./is-supported-regexp-flag.cjs");
 
 	if (isSupportedRegexpFlag("g") !== true) {
 		throw new Error("flag 'g' unexpectedly unsupported");
 	}
 
-	if (isSupportedRegexpFlag("u") !== true) {
-		throw new Error("flag 'u' unexpectedly unsupported");
+	if (isSupportedRegexpFlag("m") !== true) {
+		throw new Error("flag 'm' unexpectedly unsupported");
 	}
 
 	if (isSupportedRegexpFlag("q") !== false) {
@@ -252,11 +443,11 @@
 /* -------------------------------------------------------------------------- */
 
 function time(cb) {
-	const start = Date.now();
+	var start = Date.now();
 	cb();
-	const end = Date.now();
+	var end = Date.now();
 
-	const duration = end - start;
+	var duration = end - start;
 	return duration;
 }
 
@@ -269,4 +460,19 @@ function linearTimeEngine() {
 	}
 }
 
-module.exports = { time, linearTimeEngine };
+function flags(regexp) {
+	var flags = "";
+	if (regexp.dotAll) flags += "s";
+	if (regexp.global) flags += "g";
+	if (regexp.hasIndices) flags += "d";
+	if (regexp.ignoreCase) flags += "i";
+	if (regexp.linear) flags += "l";
+	if (regexp.multiline) flags += "m";
+	if (regexp.unicode) flags += "u";
+	if (regexp.unicodeSets) flags += "v";
+	if (regexp.sticky) flags += "y";
+	return flags;
+}
+
+module.exports.linearTimeEngine = linearTimeEngine;
+module.exports.time = time;
